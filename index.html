@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ct-build" content="20261209-2047">
+<meta name="ct-build" content="20261209-2050">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -932,7 +932,7 @@ const DEMO_PLAYERS = {
     if (!actx) return null;
     if (clipCache[key]) return clipCache[key];
     try {
-      const res = await fetch(`audio/${encodeURIComponent(key)}.mp3`, { cache: 'force-cache' });
+      const res = await fetch(`audio/${encodeURIComponent(key)}.mp3?v=2`, { cache: 'force-cache' });
       if (!res.ok) return null;
       const arr = await res.arrayBuffer();
       const buf = await actx.decodeAudioData(arr);
