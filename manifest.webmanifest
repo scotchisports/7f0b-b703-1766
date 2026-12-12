@@ -1,16 +1,29 @@
 {
-  "name": "Champions Ticket",
-  "short_name": "Champions Ticket",
-  "description": "Scotchi vs Boet: live UEFA Champions League bets",
+  "name": "Scotchy Sports · Football Ticket",
+  "short_name": "Football Ticket",
+  "description": "Scotchy Sports · Football scores and accumulators",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#060a14",
-  "theme_color": "#060a14",
+  "background_color": "#0a0d11",
+  "theme_color": "#0a0d11",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
