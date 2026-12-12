@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ct-build" content="20261212-1530">
+<meta name="ct-build" content="20261212-1636">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -202,27 +202,6 @@ const DEMO_PLAYERS = {
     margin-bottom:12px;padding:8px 14px;border-radius:10px;background:var(--win-soft);border:1px solid var(--win-bd);
     color:var(--win);font:700 12px/1 'Inter',sans-serif;display:flex;align-items:center;justify-content:space-between;cursor:pointer;
   }
-
-  /* Sound & Roast Popover */
-  .snd-pop{
-    position:absolute;top:40px;right:0;width:320px;background:var(--card);color:var(--txt);
-    border:1px solid var(--bd-hi);border-radius:15px;padding:15px;box-shadow:0 22px 54px rgba(0,0,0,.58);
-    z-index:950;display:none;flex-direction:column;gap:11px;
-  }
-  .snd-pop.open{display:flex}
-  .sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700}
-  .sp-tog{padding:5px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--card2);color:var(--mut);font:700 10.5px/1 'JetBrains Mono',monospace;cursor:pointer}
-  .sp-tog.on{background:var(--win);border-color:var(--win);color:#04120c}
-  .sp-sel{background:var(--card2);color:var(--txt);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font:600 11px/1 'Inter',sans-serif;max-width:190px}
-  .sp-lbl{font:800 9.5px/1 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
-  .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .sp-try{
-    padding:8px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card2);color:var(--txt);
-    font:700 11px/1 'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.12s;
-  }
-  .sp-try:hover{border-color:var(--ucl-star)}
-  .sp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-  .sp-note{font-size:11px;line-height:1.45;color:var(--mut)}
 
   /* Auto-Adaptive Hero Ribbon */
   .ribbon{
@@ -604,7 +583,7 @@ const DEMO_PLAYERS = {
   }
 </style>
 <link rel="stylesheet" href="sports.css?v=1">
-<link rel="stylesheet" href="reactions.css?v=1">
+<link rel="stylesheet" href="reactions.css?v=2">
 <script src="tickets.js?v=2"></script>
 </head>
 <body class="ss-ticket ft">
@@ -617,7 +596,9 @@ const DEMO_PLAYERS = {
 <div class="mbg" id="mbg"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"><div><div class="t-who" id="tWho"></div><div class="t-msg" id="tMsg"></div></div></div>
 
-<script src="reactions.js?v=1"></script>
+<script src="voice-index.js?v=1"></script>
+<script src="arena.js?v=1"></script>
+<script src="reactions.js?v=2"></script>
 <script>
 (function(){
   const EPS = 1e-6;
@@ -635,11 +616,6 @@ const DEMO_PLAYERS = {
 
   // App UI state
   let theme = localStorage.getItem('st_theme') || localStorage.getItem('ct_theme') || 'dark';
-  let soundOn = (localStorage.getItem('ct_sound') || 'on') !== 'off';
-  let roastsOn = (localStorage.getItem('ct_roasts') || 'on') !== 'off';
-  let soundVol = parseFloat(localStorage.getItem('ct_vol') || '0.85');
-  let voicePref = localStorage.getItem('ct_voice') || '';
-  let sndPopOpen = false;
   let demoPicksOn = URL_PARAMS.get('demo') === '1';
   let activeDay = MATCHDAY.default_day || (MATCHDAY.dates && MATCHDAY.dates[MATCHDAY.dates.length - 1]) || 'all';
   let preFilter = 'all';
@@ -668,11 +644,6 @@ const DEMO_PLAYERS = {
   let lastModel = null;
   let openModalState = null;
   let summaryCache = {};
-  let prevStateMap = {};   // Tracks previous score & leg status for live alert triggers
-  let flashMap = {};
-  let actx = null;
-  let toastTimer = null;
-
   function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
   applyTheme();
 
@@ -704,382 +675,6 @@ const DEMO_PLAYERS = {
       const dt = new Date(Date.UTC(Number(y), m, Number(d), 12, 0));
       return dt.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' });
     } catch (_) { return yyyymmdd; }
-  }
-
-  /* =====================================================================
-     18+ BRUTAL ADULT ROAST DECK (200+ LINES, SHUFFLED WITHOUT REPLACEMENT)
-     Persisted in localStorage so lines NEVER repeat across matchdays.
-     ===================================================================== */
-  const ROAST_POOL = {
-    stu_good: [
-      "Boet's arse just clenched tight enough to turn coal into diamonds.",
-      "Scotchi's cooking with napalm while Boet's staring at a dead slip like a proper mug.",
-      "Somewhere in the next room, Boet is quietly deleting bet365 and questioning his entire bloodline.",
-      "Pure unadulterated filth from Scotchi. Boet, grab some kitchen roll and dry your fucking eyes.",
-      "That goal just sent Boet crawling straight to the drinks cabinet on hands and knees.",
-      "Scotchi strutting round like a rooster with two cocks while Boet sits there stewing in his own piss.",
-      "Boet swore blind that wasn't landing. Sit the fuck down and choke on it, lad.",
-      "Broad daylight robbery and Scotchi's laughing his tits off while Boet's blood boils.",
-      "Boet's face just dropped harder than his last ten accumulators combined.",
-      "Scotchi's slip is purring like a V8; Boet's slip is in a body bag on the kerb.",
-      "Even a brain-dead monkey hits a button eventually, and Scotchi just smashed the jackpot.",
-      "Take a good long look, Boet — that's what a proper fucking bet looks like, you donkey.",
-      "Scotchi's smugness just broke the sound barrier and shattered Boet's fragile little ego.",
-      "Boet's sweating through his shirt like a pig on a spit.",
-      "Clinical. Ruthless. Boet's pride just took a studs-up two-footer straight to the bollocks.",
-      "Scotchi didn't even blink. Cold-blooded bastard while Boet's hyperventilating into a crisp packet.",
-      "Ring the bell, Boet's talking absolute bollocks again and Scotchi's ramming it down his throat.",
-      "Proper Champions League dagger straight through Boet's ribs and twisted twice.",
-      "Boet's only real purpose tonight is paying for the bookmaker's cocaine and hookers.",
-      "Scotchi's printing money while Boet's donating his rent to Denise Coates.",
-      "Look at Scotchi's ugly grin — Boet, you're going to have to listen to this shite all week.",
-      "Boet thought he knew ball. Scotchi just exposed him as a clueless fucking fraud.",
-      "That goal hit Boet harder than a Monday morning hangover on three hours sleep.",
-      "Scotchi's riding dirty and Boet's left eating gravel in the lay-by.",
-      "Put Boet on suicide watch, Scotchi's ticket is actually moving."
-    ],
-    bruce_good: [
-      "Scotchi's jaw just hit the floor hard enough to crack the bloody tiles.",
-      "Boet just pulled a rabbit out of his arse and beat Scotchi senseless with it.",
-      "Scotchi's gone dead silent in the group chat — someone check he hasn't swallowed his tongue.",
-      "Boet's strutting like prime Escobar while Scotchi's chewing his own fingers down to the knuckles.",
-      "Look at Boet, throwing darts blindfolded and somehow pinning Scotchi's bollocks to the board.",
-      "Scotchi talked all that massive bollocks before kickoff and now he's gargling humble pie.",
-      "Disgusting jammy bastard energy from Boet. Scotchi's fuming like a busted boiler.",
-      "Scotchi's blood pressure just spiked so high his ears are whistling.",
-      "Boet's got the Midas touch tonight and Scotchi's clutching a steaming sack of shite.",
-      "Boet's going to be utterly fucking insufferable now — brace yourself, Scotchi.",
-      "That goal just took a massive dump right in the middle of Scotchi's evening.",
-      "Boet's grinning like a Cheshire cat who just nicked Scotchi's wallet.",
-      "Scotchi's on his knees praying to VAR like a desperate little tart.",
-      "Boom! Boet's ticket just woke up and chose absolute carnage.",
-      "Scotchi might as well turn the telly off, lock the doors, and cry himself to sleep.",
-      "Boet's calling the shots while Scotchi's googling how to sell a kidney.",
-      "Ugly, filthy, shameless Boet shithousery — and Scotchi can do fuck all about it.",
-      "Scotchi's muttering about expected goals like a bitter virgin in a pub corner.",
-      "Boet's flying first class and Scotchi's locked in the Ryanair bog with no bog roll.",
-      "That's the sound of Boet's giant brass bollocks dragging across Scotchi's forehead.",
-      "Scotchi's looking sick to his stomach — Boet just schooled him like a dog.",
-      "Give Boet the crown and hand Scotchi a mop to clean up his tears.",
-      "Boet's cashing in while Scotchi's staring blankly at his empty Betfair balance.",
-      "Scotchi tried to act the big man and Boet just pantsed him in front of all of Europe.",
-      "Absolute scenes for Boet — Scotchi's already blaming the ref, the pitch, and his mum."
-    ],
-    both_good: [
-      "Both degenerates actually eating! Even the bookie's crying into his spreadsheet.",
-      "Scotchi and Boet agreed on something and didn't completely fuck it up. Call the Vatican.",
-      "Double green! Neck a stiff one before European football inevitably bends you both over.",
-      "Both slips humming — don't start buying rounds yet, you delusional bastards.",
-      "Rare scenes: two absolute bellends getting a football pick right at the exact same time.",
-      "The bookies are sweating piss while you two muppets celebrate.",
-      "Both tickets breathing! Enjoy the five minutes of joy before the 93rd-minute bottle job.",
-      "Miracles really do happen — neither of you shat the bed on that one.",
-      "Cheers lads, that goal just stopped you both from throwing your phones out the window.",
-      "Both in the green! Stay humble, you're still one dodgy penalty away from poverty.",
-      "Unbelievable — Scotchi and Boet briefly look like they've watched a match before.",
-      "Double hit! The pub tab might survive tonight after all.",
-      "Both brothers riding the wave. Pray the bald fraud with the whistle doesn't ruin it.",
-      "That goal just gave both of you a massive collective semi.",
-      "Two birds, one stone, zero lube for the bookmaker.",
-      "Both slips alive! Try not to jinx it with your big fat mouths."
-    ],
-    both_dead: [
-      "DOUBLE MURDER! Both Scotchi and Boet just got bent over the kitchen table at the same time!",
-      "Absolute carnage! One goal just wiped out BOTH your pathetic little slips in a single stroke!",
-      "Scotchi AND Boet both in the mud! Two grown men getting raw-dogged by European football.",
-      "Simultaneous flatline! You two couldn't pick your own arses out of a lineup tonight.",
-      "Boom — double funeral! Bet365 just cracked open the vintage champagne on your dime.",
-      "Both brothers cooked to a crisp! Absolute fucking clown show from start to finish.",
-      "One kick of a ball and both tickets turned to dog shit. Beautiful symmetry.",
-      "Scotchi's crying, Boet's swearing, and the bookie's laughing his cock off.",
-      "Both legs incinerated! Honestly, just set fire to a twenty next week and save the stress.",
-      "Synchronised bottle job! Neither of you deserves Wi-Fi after picks that horrific.",
-      "Double kill! Two absolute muppets staring at the exact same car crash.",
-      "Both of you just got spanked so hard you won't sit straight till Friday.",
-      "That goal just pissed on BOTH your bonfires at once. Brutal fucking scenes.",
-      "Scotchi and Boet holding hands as they jump straight off a financial cliff.",
-      "Joint disasterclass! You pair of donkeys should be banned from ever opening a betting app."
-    ],
-    stu_lock: [
-      "LOCKED! Scotchi can kick his feet up, pour a triple, and point and laugh at Boet's misery.",
-      "Signed, sealed, untouchable! Not even a corrupt 99th-minute VAR stitch-up can touch Scotchi now.",
-      "Bank that bastard! Scotchi's leg is concrete — Boet, take a pen and paper and learn something.",
-      "Padlock slapped on it! Scotchi's already spending money he hasn't fucking won yet.",
-      "Done and dusted! Scotchi doesn't even need to watch the rest of this shite.",
-      "Early bath! Scotchi's cackling like a Bond villain while Boet's chewing glass.",
-      "Zero sweat left on that leg. Scotchi's smug gob is visible from the International Space Station.",
-      "LOCKED IN! Vault it before Scotchi opens his mouth and curses the rest of his slip.",
-      "Absolute piss-take for Scotchi. Boet's probably lobbing his remote at the wall.",
-      "Permanently green! Even a nuclear strike on the stadium can't kill Scotchi's leg now.",
-      "Easy fucking money! Scotchi made the bookies look like absolute amateurs.",
-      "Locked tighter than Scotchi's arsehole when it's his turn to get the pints in.",
-      "Bulletproof! Scotchi's walking round the house swinging his dick like a helicopter."
-    ],
-    bruce_lock: [
-      "LOCKED! Boet's leg is carved in granite — Scotchi's sitting there grinding his teeth to dust.",
-      "Put the kettle on, Boet's already banked that leg while Scotchi's sweating pure acid!",
-      "Padlocked! Boet's going to be an insufferable prick for the next seven days straight.",
-      "Signed off early! Boet's got his trotters up on the table talking absolute filth.",
-      "Not even UEFA bent refs can undo that one, Boet. Stone-cold fucking lock.",
-      "Done and buried! Boet's flexing like he's prime Mourinho instead of a lucky bastard.",
-      "Green forever! Scotchi, mute Boet's WhatsApp right now unless you fancy a stroke.",
-      "Cash register ringing early for Boet — zero stress, maximum obnoxiousness.",
-      "Boet locked it before half the pubs even called last orders. Pure filth.",
-      "Bulletproof pick from Boet! Scotchi's squinting at his screen looking ready to vomit.",
-      "Locked and loaded! Boet's already pricing up a holiday he can't afford yet.",
-      "Home and dry with time to burn! Boet's taking a victory lap round Scotchi's living room.",
-      "Solid gold lock for Boet! Scotchi's furious enough to chew through a brick."
-    ],
-    stu_dead: [
-      "REST IN PISS, Scotchi! Fold that worthless slip up and shove it sideways up your arse.",
-      "Dead and buried! Scotchi's football knowledge wouldn't fill a gnat's fucking scrotum.",
-      "Another week, another glorious charity donation from Scotchi straight to the bookie's pocket.",
-      "Scotchi picked that with his eyes shut and his head rammed six feet up his own backside.",
-      "Stone fucking dead! Boet's laughing so hard he nearly pissed himself.",
-      "That leg flatlined faster than Scotchi's sex life after a heavy curry.",
-      "Absolute trainwreck from Scotchi. Give up betting and take up cross-stitch, you helmet.",
-      "Evaporated! Scotchi couldn't tip piss out of a wellington with instructions painted on the sole.",
-      "Murdered in cold blood! Scotchi's staring at the telly like it owes him alimony.",
-      "Stick a fork in it, Scotchi — that pick was dog shit before the teams even left the tunnel.",
-      "What a catastrophic pile of wank, Scotchi. Denise Coates sends her personal thanks.",
-      "RIP Scotchi's slip. Died doing what it loved best: setting hard-earned cash on fire.",
-      "Scotchi's leg just got dragged behind the shed and shot in the face.",
-      "You actually parted with real British pounds for that pick, Scotchi? Seek professional help.",
-      "Wiped off the planet! Boet's already writing the obituary and pissing on the headstone.",
-      "Embarrassing stuff from Scotchi — even a blind drunk pigeon pecks a winner occasionally.",
-      "That pick aged like warm prawns on a radiator, Scotchi. Absolutely vile.",
-      "Flatlined! Scotchi's slip now has less backbone than a jellyfish in a blender.",
-      "Flush it straight down the shitter, Scotchi. That leg is officially a corpse.",
-      "Another masterclass in burning money from Scotchi. Your bank manager is weeping.",
-      "Scotchi's getting absolutely raw-dogged tonight — zero lube, zero mercy.",
-      "Total fucking car crash, Scotchi. Even Boet feels sorry for you, and Boet's a prick.",
-      "Bin it, Scotchi! That pick was an insult to the beautiful game and basic human intelligence.",
-      "Scotchi's slip just caught fire, fell over, and sank straight into the swamp.",
-      "Brutal! Scotchi's taking an absolute pounding without even getting dinner first."
-    ],
-    bruce_dead: [
-      "DEAD AND BURIED, Boet! Take that bet365 slip and wipe your arse with it.",
-      "Boet's leg just detonated like a cheap Chinese firework in a skip.",
-      "Scotchi's pissing himself laughing — Boet couldn't pick his own nose with a map tonight.",
-      "Straight through the shredder, Boet! Bet365 just named a new urinal after you.",
-      "Catastrophic! Boet stared at the form guide for hours just to shit out that abomination.",
-      "That pick just got bodied harder than a Sunday league fat lad after eight pints.",
-      "Boet's acca just ploughed straight into an iceberg and drowned everyone on board.",
-      "Goodbye Boet! Next matchday just flush a twenty down the bog and save yourself two hours.",
-      "Utter, rancid dogshit from Boet. Scotchi's pouring himself a smug double right now.",
-      "Flatlined! Boet's already blaming the ref, the grass, the wind, and the bloody Illuminati.",
-      "Boet's leg lasted about as long as a virgin in a brothel.",
-      "Rest in piss, Boet's dream. Butchered mercilessly by twenty-two blokes who don't give a fuck.",
-      "Absolute disasterclass from Boet. Someone smash his phone with a hammer before Matchday 7.",
-      "Incinerated! Scotchi's grinning so wide you could reverse a double-decker into his mouth.",
-      "Boet actually bragged about that pick before kickoff. Pure fucking comedy gold.",
-      "That leg just got bent over and spanked raw by European football, Boet.",
-      "Deceased! Boet's betting strategy is literally fifty percent vibes and fifty percent brain damage.",
-      "Another heroic donation from Boet straight into the bookie's yacht fuel tank.",
-      "Up in smoke! Boet's staring at the ceiling wondering where his life went so badly wrong.",
-      "Boet's slip just disintegrated into expensive confetti. Thoughts and prayers, you absolute mug.",
-      "Boet's getting pumped harder than a cheap bicycle tyre tonight.",
-      "Total bollocks from Boet — honestly, a toddler mashing the screen would pick better.",
-      "Coffin lid nailed shut, Boet! Scotchi's dancing on your betting grave right now.",
-      "Boet's ticket is bleeding out on the pavement and nobody's calling an ambulance.",
-      "What a steaming turd of a pick, Boet. Even the stadium cleaner knew that was dead."
-    ],
-    fade_stu: [
-      "HEAD-TO-HEAD MURDER! Scotchi just stole Boet's lunch money and booted him straight in the nuts.",
-      "Scotchi went left, Boet went right, and Boet just got flattened by an eighteen-wheeler.",
-      "Fade landed for Scotchi! Boet, drop to your knees and kiss the ring, you mug.",
-      "Direct hit! Scotchi's beaming ear to ear while Boet's gargling pure vinegar.",
-      "Scotchi faded Boet and came out smelling like roses. Boet smells like an overflowing septic tank.",
-      "That goal swung the brother derby straight into Scotchi's pocket. Absolutely filthy.",
-      "Boet thought he was a genius fading Scotchi. Turns out Boet's just a massive fucking bellend.",
-      "Scotchi owns the clash! Boet's inventing swear words that aren't even legal yet.",
-      "Cold-blooded fade from Scotchi — ripped Boet's soul right out through his ribcage.",
-      "Scotchi 1, Boet's dignity minus ten. Brutal fucking execution.",
-      "Boet went head to head with Scotchi and got sent home in a wooden box.",
-      "Absolute humiliation for Boet — Scotchi read him like a toddler's picture book."
-    ],
-    fade_bruce: [
-      "HEAD-TO-HEAD EXECUTION! Boet just teabagged Scotchi right in front of the whole continent.",
-      "Boet faded Scotchi and turned him into an absolute laughing stock.",
-      "Direct swing to Boet! Scotchi's furiously typing pathetic excuses into the chat.",
-      "Boet kicked Scotchi's front door off the hinges, raided the fridge, and pissed in the sink.",
-      "Fade cash for Boet! Scotchi's left standing there with his dick in his hand.",
-      "That goal flipped the brother derby straight to Boet. Scotchi's whistling like a boiling kettle.",
-      "Scotchi talked all that massive trash on the fade and Boet just stuffed it back down his windpipe.",
-      "Boet wins the shootout! Scotchi's suddenly pretending he never liked Champions League anyway.",
-      "Savage swing! Boet's tap-dancing all over the grave of Scotchi's ticket.",
-      "Boet took the opposite side and smoked Scotchi like a cheap roll-up.",
-      "Scotchi stepped into the ring with Boet and got knocked spark out in round one.",
-      "Total daddy-dicking from Boet — Scotchi, go sit in the corner and think about what you've done."
-    ]
-  };
-
-  function pickRoast(bucket){
-    const list = ROAST_POOL[bucket] || ROAST_POOL.stu_good;
-    let store = {};
-    try { store = JSON.parse(localStorage.getItem('ct_roast_deck_v2') || '{}'); } catch (_) {}
-    let deck = Array.isArray(store[bucket]) ? store[bucket] : [];
-    if (!deck.length) {
-      deck = list.map((_, i) => i);
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
-    }
-    const idx = deck.pop() % list.length;
-    store[bucket] = deck;
-    try { localStorage.setItem('ct_roast_deck_v2', JSON.stringify(store)); } catch (_) {}
-    return { idx, text: list[idx], clip: `r_${bucket}_${idx}` };
-  }
-
-  /* =====================================================================
-     AUDIO ENGINE — Real Scottish Piper MP3 Clips via WebAudio (Linux/iOS/All)
-     Sequence: Chime → "SCOTCHI / BOET!" → Action → Savage 18+ Spoken Roast
-     ===================================================================== */
-  let masterGain = null;
-  const clipCache = {};
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-
-  function unlockAudio(){
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!actx && AC) actx = new AC();
-      if (actx && actx.state === 'suspended') actx.resume();
-      if (actx && !masterGain) {
-        masterGain = actx.createGain();
-        masterGain.gain.value = Math.max(0.05, Math.min(1, soundVol));
-        masterGain.connect(actx.destination);
-      }
-    } catch (_) {}
-  }
-
-  async function loadClip(key){
-    if (!key) return null;
-    unlockAudio();
-    if (!actx) return null;
-    if (clipCache[key]) return clipCache[key];
-    try {
-      const res = await fetch(`audio/${encodeURIComponent(key)}.mp3?v=2`, { cache: 'force-cache' });
-      if (!res.ok) return null;
-      const arr = await res.arrayBuffer();
-      const buf = await actx.decodeAudioData(arr);
-      clipCache[key] = buf;
-      return buf;
-    } catch (_) { return null; }
-  }
-
-  async function playClip(key){
-    const buf = await loadClip(key);
-    if (!buf || !actx || !masterGain) return false;
-    if (actx.state === 'suspended') { try { await actx.resume(); } catch (_) {} }
-    return new Promise(resolve => {
-      try {
-        const src = actx.createBufferSource();
-        src.buffer = buf;
-        src.connect(masterGain);
-        const safety = setTimeout(() => resolve(true), buf.duration * 1000 + 400);
-        src.onended = () => { clearTimeout(safety); resolve(true); };
-        src.start();
-      } catch (_) { resolve(false); }
-    });
-  }
-
-  function playChime(tone){
-    if (!soundOn) return;
-    try {
-      unlockAudio();
-      if (!actx || !masterGain) return;
-      const now = actx.currentTime;
-      const g = actx.createGain();
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.exponentialRampToValueAtTime(0.24, now + 0.025);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-      g.connect(masterGain);
-
-      if (tone === 'bad') {
-        const o = actx.createOscillator();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(260, now);
-        o.frequency.exponentialRampToValueAtTime(124, now + 0.36);
-        o.connect(g); o.start(now); o.stop(now + 0.38);
-      } else if (tone === 'lock') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          const o = actx.createOscillator();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(f, now + i * 0.045);
-          o.connect(g); o.start(now + i * 0.045); o.stop(now + 0.38);
-        });
-      } else {
-        [440, 554.37, 659.25].forEach((f, i) => {
-          const o = actx.createOscillator();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(f, now + i * 0.045);
-          o.connect(g); o.start(now + i * 0.045); o.stop(now + 0.36);
-        });
-      }
-    } catch (_) {}
-  }
-
-  function getVoices(){ return []; }
-  function chooseVoice(){ return null; }
-
-  const speechQueue = [];
-  let speaking = false;
-  async function flushSpeech(){
-    if (speaking || !speechQueue.length) return;
-    speaking = true;
-    try {
-      while (speechQueue.length) {
-        const item = speechQueue.shift();
-        showToast(item.toastClass, item.whoLabel + ' · ' + item.action, item.roastText);
-        if (!soundOn) { await wait(1200); continue; }
-
-        unlockAudio();
-        playChime(item.tone);
-
-        const whoKey = item.who === 'stu' ? 'who_stu' : (item.who === 'bruce' ? 'who_bruce' : 'who_both');
-        const seq = [whoKey];
-        if (item.actClip) seq.push(item.actClip);
-        if (roastsOn && item.roastClip) seq.push(item.roastClip);
-
-        // Pre-fetch & decode clips in parallel during the chime for zero-lag playback!
-        const preloaded = Promise.all(seq.map(k => loadClip(k)));
-        await wait(260);
-        await preloaded;
-
-        for (let i = 0; i < seq.length; i++) {
-          if (i > 0) await wait(95);
-          await playClip(seq[i]);
-        }
-        await wait(280);
-      }
-    } finally {
-      speaking = false;
-    }
-  }
-
-  function fireAlert(opts){
-    // opts: { who: 'stu'|'bruce'|'both', action, actClip, bucket, tone }
-    const whoLabel = opts.who === 'stu' ? 'SCOTCHI' : (opts.who === 'bruce' ? 'BOET' : 'SCOTCHI & BOET');
-    const toastClass = opts.tone === 'bad' ? 'bad' : opts.who;
-    const picked = roastsOn ? pickRoast(opts.bucket) : { text: '', clip: null };
-    if (speechQueue.length < 8) {
-      speechQueue.push({
-        who: opts.who, whoLabel, action: opts.action, actClip: opts.actClip || null,
-        roastText: picked.text, roastClip: picked.clip, tone: opts.tone, toastClass
-      });
-    }
-    flushSpeech();
-  }
-
-  function showToast(cls, whoTxt, msg){
-    const el = document.getElementById('toast');
-    if (!el) return;
-    el.className = `toast ${cls || ''} show`;
-    document.getElementById('tWho').textContent = whoTxt;
-    document.getElementById('tMsg').textContent = msg;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 6800);
   }
 
   /* =====================================================================
@@ -1443,80 +1038,6 @@ const DEMO_PLAYERS = {
   }
 
   /* =====================================================================
-     LIVE SCORE CHANGE & ROAST ALERT DETECTOR
-     ===================================================================== */
-  function checkLiveAlerts(m){
-    if (!m.anyBets) return;
-    const isInit = Object.keys(prevStateMap).length === 0;
-    for (const r of m.allRows) {
-      const g = r.game;
-      const curSnap = {
-        h: g.home.score, a: g.away.score, state: g.state,
-        sSt: r.stu ? r.stu.status : null,
-        bSt: r.bruce ? r.bruce.status : null,
-        sC: r.stu ? r.stu.cushion : null,
-        bC: r.bruce ? r.bruce.cushion : null
-      };
-      const prev = prevStateMap[r.key];
-      prevStateMap[r.key] = curSnap;
-      if (isInit || !prev || !r.hasBet) continue;
-
-      const scoreChanged = curSnap.h !== prev.h || curSnap.a !== prev.a;
-      const sChanged = curSnap.sSt !== prev.sSt;
-      const bChanged = curSnap.bSt !== prev.bSt;
-      if (!scoreChanged && !sChanged && !bChanged) continue;
-
-      const scorer = curSnap.h > prev.h ? g.home.name : (curSnap.a > prev.a ? g.away.name : '');
-      const scoreTxt = `${g.home.ab} ${curSnap.h}-${curSnap.a} ${g.away.ab}`;
-      const sLock = curSnap.sSt === 'locked' && prev.sSt !== 'locked';
-      const bLock = curSnap.bSt === 'locked' && prev.bSt !== 'locked';
-      const sDead = curSnap.sSt === 'dead' && prev.sSt !== 'dead';
-      const bDead = curSnap.bSt === 'dead' && prev.bSt !== 'dead';
-      const sUp = (curSnap.sSt === 'win' || curSnap.sSt === 'locked') && (prev.sSt === 'need' || prev.sSt === 'down');
-      const bUp = (curSnap.bSt === 'win' || curSnap.bSt === 'locked') && (prev.bSt === 'need' || prev.bSt === 'down');
-      const sDrop = (curSnap.sSt === 'need' || curSnap.sSt === 'down') && (prev.sSt === 'win');
-      const bDrop = (curSnap.bSt === 'need' || curSnap.bSt === 'down') && (prev.bSt === 'win');
-      const sHelp = scoreChanged && r.stu && prev.sC != null && curSnap.sC > prev.sC + 0.1;
-      const bHelp = scoreChanged && r.bruce && prev.bC != null && curSnap.bC > prev.bC + 0.1;
-      const sHurt = scoreChanged && r.stu && prev.sC != null && curSnap.sC < prev.sC - 0.1;
-      const bHurt = scoreChanged && r.bruce && prev.bC != null && curSnap.bC < prev.bC - 0.1;
-
-      if (sLock || bLock || sUp || bUp) flashMap[r.key] = 'flash-win';
-      else if (sDead || bDead || sDrop || bDrop || sHurt || bHurt) flashMap[r.key] = 'flash-lose';
-      setTimeout(() => { delete flashMap[r.key]; }, 1800);
-
-      // Head-to-head fade swings!
-      if ((sLock || sUp || sHelp) && (bDead || bDrop || bHurt)) {
-        fireAlert({ who:'stu', actClip:'act_fade', action:`${scorer ? scorer + ' scored! ' : ''}${scoreTxt} — ${r.stu.code} rolling & Boet smoked`, bucket:'fade_stu', tone:'lock' });
-      } else if ((bLock || bUp || bHelp) && (sDead || sDrop || sHurt)) {
-        fireAlert({ who:'bruce', actClip:'act_fade', action:`${scorer ? scorer + ' scored! ' : ''}${scoreTxt} — ${r.bruce.code} rolling & Scotchi smoked`, bucket:'fade_bruce', tone:'lock' });
-      } else if (sLock && bLock) {
-        fireAlert({ who:'both', actClip:'act_lock', action:`${scoreTxt} — both legs locked!`, bucket:'both_good', tone:'lock' });
-      } else if ((sDead && bDead) || (sDrop && bDrop) || (sHurt && bHurt)) {
-        fireAlert({ who:'both', actClip:'act_both_dead', action:`${scorer ? scorer + ' scored! ' : ''}${scoreTxt} — fucks BOTH slips!`, bucket:'both_dead', tone:'bad' });
-      } else if (sLock) {
-        fireAlert({ who:'stu', actClip: r.stu.needSym.includes('2-UP') ? 'act_lock_2up' : 'act_lock', action:`${scoreTxt} — ${r.stu.code} ${r.stu.needSym} LOCKED`, bucket:'stu_lock', tone:'lock' });
-      } else if (bLock) {
-        fireAlert({ who:'bruce', actClip: r.bruce.needSym.includes('2-UP') ? 'act_lock_2up' : 'act_lock', action:`${scoreTxt} — ${r.bruce.code} ${r.bruce.needSym} LOCKED`, bucket:'bruce_lock', tone:'lock' });
-      } else if (sDead) {
-        fireAlert({ who:'stu', actClip:'act_dead', action:`${scoreTxt} — ${r.stu.code} DEAD`, bucket:'stu_dead', tone:'bad' });
-      } else if (bDead) {
-        fireAlert({ who:'bruce', actClip:'act_dead', action:`${scoreTxt} — ${r.bruce.code} DEAD`, bucket:'bruce_dead', tone:'bad' });
-      } else if (sUp && bUp) {
-        fireAlert({ who:'both', actClip:'act_both_good', action:`${scorer} goal! ${scoreTxt} helps both slips`, bucket:'both_good', tone:'good' });
-      } else if (sUp || sHelp) {
-        fireAlert({ who:'stu', actClip: sUp ? 'act_goal_up' : 'act_goal_boost', action:`${scorer} goal! ${scoreTxt} boosts ${r.stu.code}`, bucket:'stu_good', tone:'good' });
-      } else if (bUp || bHelp) {
-        fireAlert({ who:'bruce', actClip: bUp ? 'act_goal_up' : 'act_goal_boost', action:`${scorer} goal! ${scoreTxt} boosts ${r.bruce.code}`, bucket:'bruce_good', tone:'good' });
-      } else if (sDrop || sHurt) {
-        fireAlert({ who:'stu', actClip: sDrop ? 'act_goal_drop' : 'act_goal_hurt', action:`${scorer} goal! ${scoreTxt} buries ${r.stu.code}`, bucket:'stu_dead', tone:'bad' });
-      } else if (bDrop || bHurt) {
-        fireAlert({ who:'bruce', actClip: bDrop ? 'act_goal_drop' : 'act_goal_hurt', action:`${scorer} goal! ${scoreTxt} buries ${r.bruce.code}`, bucket:'bruce_dead', tone:'bad' });
-      }
-    }
-  }
-
-  /* =====================================================================
      VISUAL RENDERERS (OPTION 2 PIPS + OPTION 3 NEXT-GOAL RADAR HYBRID)
      ===================================================================== */
   function logoHtml(tm, cls){
@@ -1589,7 +1110,6 @@ const DEMO_PLAYERS = {
     const pct = g.state === 'pre' ? 0 : (g.state === 'post' ? 100 : Math.min(100, Math.round((g.min || 1) / 90 * 100)));
     const hRed = (g.events || []).filter(e => e.type === 'red' && e.side === 'h').length;
     const aRed = (g.events || []).filter(e => e.type === 'red' && e.side === 'a').length;
-    const fl = flashMap[r.key] || '';
 
     const pRow = (who, x, allLegs) => {
       const ini = who === 'stu' ? 'S' : 'B';
@@ -1655,7 +1175,7 @@ const DEMO_PLAYERS = {
     }
 
     const clkCls = isFinal ? '' : (isPre ? '' : (r.sweat ? 'sw' : 'live'));
-    return `<article class="gcard ${isFinal ? 'is-final' : ''} ${!isFinal && r.sweat ? 'sweat' : ''} ${fl} ${anyBets && !r.hasBet ? 'nobet' : ''}" data-g="${esc(r.key)}">
+    return `<article class="gcard ${isFinal ? 'is-final' : ''} ${!isFinal && r.sweat ? 'sweat' : ''} ${anyBets && !r.hasBet ? 'nobet' : ''}" data-g="${esc(r.key)}">
       <div class="gcard-inner">
         <div class="top-prog"><i style="width:${pct}%"></i></div>
         <div class="hyb-head" style="--hc:#${esc(h.color)};--ac:#${esc(a.color)}">
@@ -1788,13 +1308,13 @@ const DEMO_PLAYERS = {
   function render(games){
     const m = evaluateAll(games);
     lastModel = m;
-    checkLiveAlerts(m);
+    const soundOn = !!window.matchAudio?.enabled && window.ticketReactions?.live;
 
     const s = m.stu, b = m.bruce;
     const swCount = m.live.filter(r => r.sweat).length;
     const dotCls = espnOk === false ? 'bad' : (m.live.length ? '' : 'idle');
     const stTxt = `UCL · ${MATCHDAY.matchday} · ${games.length && games.every(x=>x.state==='post')?'Final results':espnOk===false?'Saved scores · retrying':lastUpdStr?'Updated '+lastUpdStr+' UK':'Syncing…'}`;
-    const needWake = !!(m.live.length || m.pre.length) && soundOn && (!actx || actx.state !== 'running');
+    const needWake = !!(m.live.length || m.pre.length) && soundOn && !window.matchAudio?.awake;
 
     // Day tabs dynamically generated from loaded matchday dates!
     const dayTabs = m.daySet.length > 1
@@ -1806,12 +1326,6 @@ const DEMO_PLAYERS = {
           <button type="button" class="dtab ${activeDay==='all'?'on':''}" data-day="all">All (${games.length})</button>
         </nav>`
       : '';
-
-    const voices = getVoices();
-    const curV = chooseVoice();
-    const voiceOpts = voices.slice(0, 24).map(v =>
-      `<option value="${esc(v.name)}" ${curV && curV.name === v.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`
-    ).join('');
 
     const showPreMain = m.live.length === 0 && m.final.length === 0 && m.pre.length > 0;
     const upcomingStrip = (!showPreMain && m.pre.length)
@@ -1838,24 +1352,11 @@ const DEMO_PLAYERS = {
         ${dayTabs}
         <div class="tools">
           ${!m.hasReal ? `<button type="button" class="tbtn ${demoPicksOn?'demo-on':''}" id="demoBtn">${demoPicksOn ? '★ Demo Picks ON' : '☆ Demo Picks'}</button>` : ''}
-          ${m.anyBets ? `<button type="button" class="tbtn" id="roastNowBtn" title="Fire a harsh live roast right now">🔥 Roast</button>` : ''}
+          ${m.anyBets ? `<button type="button" class="tbtn" id="roastNowBtn" title="Roast a pick from this matchday">🔥 Roast</button>` : ''}
           <button type="button" class="tbtn" id="shareBtn">↗ Share</button>
-          <button type="button" class="tbtn ${soundOn?'on':''}" id="sndBtn">${soundOn ? '🔊 Alerts' : '🔇 Alerts'}</button>
+          <button type="button" class="tbtn ${soundOn?'on':''}" id="sndBtn">${soundOn?'🔊 Sound':'🔇 Sound'}</button>
           <button type="button" class="tbtn" aria-label="Fullscreen" id="fsBtn" title="Fullscreen (F)">⛶</button>
           <button type="button" class="tbtn" id="themeBtn">${theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
-          <div class="snd-pop ${sndPopOpen?'open':''}" id="sndPop">
-            <div class="sp-row"><span>Sound Alerts</span><button type="button" class="sp-tog ${soundOn?'on':''}" id="sndTog">${soundOn?'ON':'OFF'}</button></div>
-            <div class="sp-row"><span>18+ Spoken Roasts</span><button type="button" class="sp-tog ${roastsOn?'on':''}" id="rstTog">${roastsOn?'ON':'OFF'}</button></div>
-            <label class="sp-row"><span style="color:var(--mut)">Volume</span><input type="range" min="0.1" max="1" step="0.05" value="${soundVol}" id="sndVol" style="width:140px"></label>
-            <div class="sp-lbl">Test Harsh Roast Sequence</div>
-            <div class="sp-grid">
-              <button type="button" class="sp-try" data-test="stu"><span class="sp-dot" style="background:var(--stu)"></span>Roast Boet</button>
-              <button type="button" class="sp-try" data-test="bruce"><span class="sp-dot" style="background:var(--bru)"></span>Roast Scotchi</button>
-              <button type="button" class="sp-try" data-test="fade">⚡ Fade Murder</button>
-              <button type="button" class="sp-try" data-test="bothdead">💀 Both Buried</button>
-            </div>
-            <div class="sp-note">Real Scottish voice MP3 clips via WebAudio (works on Linux, iPhone &amp; Android): SCOTCHI/BOET → action → 180+ non-repeating harsh 18+ roasts.</div>
-          </div>
         </div>
       </header>
 
@@ -1883,42 +1384,15 @@ const DEMO_PLAYERS = {
     document.getElementById('shareBtn').onclick = () => openSharePopup(m);
     document.getElementById('fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
     const demoBtn = document.getElementById('demoBtn');
-    if (demoBtn) demoBtn.onclick = () => { demoPicksOn = !demoPicksOn; prevStateMap = {}; render(liveGames); };
+    if (demoBtn) demoBtn.onclick = () => { demoPicksOn = !demoPicksOn; window.ticketReactions?.reset(); render(liveGames); };
     const wake = document.getElementById('wakeBar');
-    if (wake) wake.onclick = () => { unlockAudio(); wake.remove(); };
-
-    const sndBtn = document.getElementById('sndBtn'), sndPop = document.getElementById('sndPop');
-    sndBtn.onclick = e => { e.stopPropagation(); unlockAudio(); sndPopOpen = !sndPopOpen; sndPop.classList.toggle('open', sndPopOpen); };
-    sndPop.onclick = e => e.stopPropagation();
-    document.getElementById('sndTog').onclick = () => { soundOn = !soundOn; localStorage.setItem('ct_sound', soundOn?'on':'off'); if (soundOn) unlockAudio(); render(liveGames); };
-    document.getElementById('rstTog').onclick = () => { roastsOn = !roastsOn; localStorage.setItem('ct_roasts', roastsOn?'on':'off'); render(liveGames); };
-    document.getElementById('sndVol').oninput = e => { soundVol = parseFloat(e.target.value); localStorage.setItem('ct_vol', String(soundVol)); if (masterGain) masterGain.gain.value = soundVol; };
-
-    const roastNowBtn = document.getElementById('roastNowBtn');
-    if (roastNowBtn) roastNowBtn.onclick = () => {
-      unlockAudio();
-      const sBad = s.legs.filter(x => x.status === 'dead' || x.status === 'down' || x.status === 'need');
-      const bBad = b.legs.filter(x => x.status === 'dead' || x.status === 'down' || x.status === 'need');
-      const pickBru = bBad.length > sBad.length || (bBad.length === sBad.length && Math.random() < 0.5);
-      if (pickBru && bBad.length) {
-        const leg = bBad[Math.floor(Math.random() * bBad.length)];
-        fireAlert({ who:'bruce', actClip: leg.status==='dead'?'act_dead':'act_goal_hurt', action:`${leg.leg.match} ${leg.code} (${leg.needSym})`, bucket:'bruce_dead', tone:'bad' });
-      } else if (sBad.length) {
-        const leg = sBad[Math.floor(Math.random() * sBad.length)];
-        fireAlert({ who:'stu', actClip: leg.status==='dead'?'act_dead':'act_goal_hurt', action:`${leg.leg.match} ${leg.code} (${leg.needSym})`, bucket:'stu_dead', tone:'bad' });
-      } else {
-        fireAlert({ who:'both', actClip:'act_both_good', action:`Live score ${s.counts.landing} vs ${b.counts.landing}`, bucket:'both_good', tone:'good' });
-      }
-    };
-
-    sndPop.querySelectorAll('[data-test]').forEach(btn => btn.onclick = () => {
-      unlockAudio();
-      const k = btn.dataset.test;
-      if (k === 'stu') fireAlert({ who:'bruce', actClip:'act_dead', action:'Arsenal 1-3 Real Madrid — Boet Draw in the mud!', bucket:'bruce_dead', tone:'bad' });
-      if (k === 'bruce') fireAlert({ who:'stu', actClip:'act_goal_hurt', action:'Stuttgart 0-1 Lille — Scotchi Draw bleeding out!', bucket:'stu_dead', tone:'bad' });
-      if (k === 'fade') fireAlert({ who:'stu', actClip:'act_fade', action:'Dortmund scored! Scotchi up, Boet smoked!', bucket:'fade_stu', tone:'lock' });
-      if (k === 'bothdead') fireAlert({ who:'both', actClip:'act_both_dead', action:'Goal in LASK vs Fenerbahce — BOTH Draws blown up!', bucket:'both_dead', tone:'bad' });
-    });
+    if (wake) wake.onclick = () => window.matchAudio?.unlock();
+    const sndBtn = document.getElementById('sndBtn');
+    sndBtn.setAttribute('aria-pressed', String(soundOn));
+    sndBtn.title = 'Toggle live audio · volume and voice in Reactions';
+    sndBtn.onclick = () => window.ticketReactions?.toggleSound();
+    const roastNow = document.getElementById('roastNowBtn');
+    if (roastNow) roastNow.onclick = () => window.ticketReactions?.roast(m, tickets);
 
     document.querySelectorAll('[data-day]').forEach(btn => btn.onclick = () => { activeDay = btn.dataset.day; render(liveGames); });
     document.querySelectorAll('[data-pf]').forEach(btn => btn.onclick = () => { preFilter = btn.dataset.pf; render(liveGames); });
@@ -2262,20 +1736,13 @@ const DEMO_PLAYERS = {
     } catch (_) {}
   }
 
-  document.addEventListener('click', () => {
-    if (!sndPopOpen) return;
-    sndPopOpen = false;
-    const p = document.getElementById('sndPop'); if (p) p.classList.remove('open');
-  });
   document.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-    if (e.key === 'Escape') { closeModal(); sndPopOpen = false; const p = document.getElementById('sndPop'); if (p) p.classList.remove('open'); }
+    if (e.key === 'Escape') closeModal();
     else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }
     else if (e.key === 'r' || e.key === 'R') { poll(); }
   });
-  ['pointerdown','keydown'].forEach(ev => window.addEventListener(ev, () => { if (soundOn) unlockAudio(); }, { capture:true }));
-  if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => { if (sndPopOpen) render(liveGames); };
 
   render(liveGames);
   if (!savedFinal) {
