@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ct-build" content="20261212-1411">
+<meta name="ct-build" content="20261212-1530">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -604,7 +604,8 @@ const DEMO_PLAYERS = {
   }
 </style>
 <link rel="stylesheet" href="sports.css?v=1">
-<script src="tickets.js?v=1"></script>
+<link rel="stylesheet" href="reactions.css?v=1">
+<script src="tickets.js?v=2"></script>
 </head>
 <body class="ss-ticket ft">
 <header class="ss-mast"><div class="ss-inner">
@@ -616,6 +617,7 @@ const DEMO_PLAYERS = {
 <div class="mbg" id="mbg"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"><div><div class="t-who" id="tWho"></div><div class="t-msg" id="tMsg"></div></div></div>
 
+<script src="reactions.js?v=1"></script>
 <script>
 (function(){
   const EPS = 1e-6;
@@ -2242,6 +2244,7 @@ const DEMO_PLAYERS = {
       espnOk = true;
       lastUpdStr = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit', timeZone:'Europe/London' });
       render(liveGames);
+      window.ticketReactions?.update(lastModel, tickets);
     } catch (_) {
       espnOk = false;
       render(liveGames);
