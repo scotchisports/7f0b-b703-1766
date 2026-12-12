@@ -1,7 +1,7 @@
 {
-  "name": "Scotchy Sports · Football Ticket",
+  "name": "scotchisports · Football Ticket",
   "short_name": "Football Ticket",
-  "description": "Scotchy Sports · Football scores and accumulators",
+  "description": "scotchisports · Football scores and accumulators",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
