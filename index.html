@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ct-build" content="20261213-1921">
+<meta name="ct-build" content="20261213-1934">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -196,12 +196,6 @@ const DEMO_PLAYERS = {
   .tbtn:hover{border-color:var(--bd-hi);background:var(--card2)}
   .tbtn.on{border-color:var(--win);color:var(--win)}
   .tbtn.demo-on{border-color:var(--stu);background:var(--stu-soft);color:var(--stu)}
-
-  /* Non-blocking audio wake bar */
-  .wake-bar{
-    margin-bottom:12px;padding:8px 14px;border-radius:10px;background:var(--win-soft);border:1px solid var(--win-bd);
-    color:var(--win);font:700 12px/1 'Inter',sans-serif;display:flex;align-items:center;justify-content:space-between;cursor:pointer;
-  }
 
   /* Auto-Adaptive Hero Ribbon */
   .ribbon{
@@ -583,7 +577,7 @@ const DEMO_PLAYERS = {
   }
 </style>
 <link rel="stylesheet" href="sports.css?v=1">
-<link rel="stylesheet" href="reactions.css?v=5">
+<link rel="stylesheet" href="reactions.css?v=6">
 <script src="tickets.js?v=2"></script>
 </head>
 <body class="ss-ticket ft">
@@ -597,9 +591,9 @@ const DEMO_PLAYERS = {
 <div class="toast" id="toast"><div><div class="t-who" id="tWho"></div><div class="t-msg" id="tMsg"></div></div></div>
 
 <script src="voice-index.js?v=3"></script>
-<script src="arena.js?v=3"></script>
+<script src="arena.js?v=4"></script>
 <script src="show.js?v=1"></script>
-<script src="reactions.js?v=6"></script>
+<script src="reactions.js?v=7"></script>
 <script>
 (function(){
   const EPS = 1e-6;
@@ -1309,13 +1303,11 @@ const DEMO_PLAYERS = {
   function render(games){
     const m = evaluateAll(games);
     lastModel = m;
-    const soundOn = !!window.matchAudio?.enabled && window.ticketReactions?.live;
 
     const s = m.stu, b = m.bruce;
     const swCount = m.live.filter(r => r.sweat).length;
     const dotCls = espnOk === false ? 'bad' : (m.live.length ? '' : 'idle');
     const stTxt = `UCL · ${MATCHDAY.matchday} · ${games.length && games.every(x=>x.state==='post')?'Final results':espnOk===false?'Saved scores · retrying':lastUpdStr?'Updated '+lastUpdStr+' UK':'Syncing…'}`;
-    const needWake = !!(m.live.length || m.pre.length) && soundOn && !window.matchAudio?.awake;
 
     // Day tabs dynamically generated from loaded matchday dates!
     const dayTabs = m.daySet.length > 1
@@ -1355,13 +1347,10 @@ const DEMO_PLAYERS = {
           ${!m.hasReal ? `<button type="button" class="tbtn ${demoPicksOn?'demo-on':''}" id="demoBtn">${demoPicksOn ? '★ Demo Picks ON' : '☆ Demo Picks'}</button>` : ''}
           ${m.anyBets ? `<button type="button" class="tbtn" id="roastNowBtn" title="Roast a pick from this matchday">🔥 Roast</button>` : ''}
           <button type="button" class="tbtn" id="shareBtn">↗ Share</button>
-          <button type="button" class="tbtn ${soundOn?'on':''}" id="sndBtn">${soundOn?'🔊 Sound':'🔇 Sound'}</button>
           <button type="button" class="tbtn" aria-label="Fullscreen" id="fsBtn" title="Fullscreen (F)">⛶</button>
           <button type="button" class="tbtn" id="themeBtn">${theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
         </div>
       </header>
-
-      ${needWake ? `<div class="wake-bar" id="wakeBar"><span>🔊 Tap anywhere once to unlock live voice alerts &amp; roasts</span><span>TAP</span></div>` : ''}
 
       ${tickets.summary(m)}
 
@@ -1386,12 +1375,6 @@ const DEMO_PLAYERS = {
     document.getElementById('fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
     const demoBtn = document.getElementById('demoBtn');
     if (demoBtn) demoBtn.onclick = () => { demoPicksOn = !demoPicksOn; window.ticketReactions?.reset(); render(liveGames); };
-    const wake = document.getElementById('wakeBar');
-    if (wake) wake.onclick = () => window.matchAudio?.unlock();
-    const sndBtn = document.getElementById('sndBtn');
-    sndBtn.setAttribute('aria-pressed', String(soundOn));
-    sndBtn.title = 'Toggle live audio · volume and voice in Reactions';
-    sndBtn.onclick = () => window.ticketReactions?.toggleSound();
     const roastNow = document.getElementById('roastNowBtn');
     if (roastNow) roastNow.onclick = () => window.ticketReactions?.roast(m, tickets);
 
